@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK Luxury Furniture Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            darkbg: '#0f0f0f',
+            gold: '#c9a24d'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-darkbg text-white transition-all duration-500">
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-black/80 border-b border-gray-800">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-2">
+    <div class="flex justify-between items-center">
+      <h1 id="storeTitle" class="text-2xl font-bold text-gold">UK Royal Furniture</h1>
+      <div class="flex items-center gap-4">
+        <button id="menuBtn" onclick="toggleMenu()" class="text-white text-3xl">☰</button>
+        <button onclick="toggleSettings()" class="bg-gold text-black px-4 py-2 rounded">Settings</button>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center px-2">
+      <input id="headerSearch" type="text" placeholder="Search products..." class="p-2 rounded bg-black border border-gray-700 text-white flex-1" onkeyup="autoFilterSubCategories()">
+      <div id="headerProductNames" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden bg-black/90">
+    <ul id="mobileCategoryList" class="p-4"></ul>
+  </div>
+</header>
+
+<section id="home" class="max-w-7xl mx-auto px-6 py-12 text-center" style="background-color:#0f0f0f;color:white;">
+  <div id="homeBannerContainer" class="mb-6">
+    <img id="homeBanner" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7" class="w-full h-64 object-cover rounded-lg">
+  </div>
+  <h2 id="homeTitle" class="text-4xl font-bold mb-4">Premium Furniture for UK Homes</h2>
+  <p id="homeDesc" class="text-gray-400 mb-6">Luxury sofas, beds, dining sets & custom designs. Order directly on WhatsApp.</p>
+  <div id="homeExtraLines" class="mb-4"></div>
+  <a id="homeBtn" href="#" target="_blank" class="inline-block bg-gold text-black px-8 py-3 rounded-full font-semibold hover:scale-105 transition">Order on WhatsApp</a>
+</section>
+
+<section class="max-w-7xl mx-auto px-6 pb-20">
+  <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+</section>
+
+<section id="contact" class="max-w-7xl mx-auto px-6 py-12 text-center">
+  <h3 class="text-3xl font-bold mb-4">Contact Us</h3>
+  <div id="contactDetails" class="text-gray-400 mb-6">
+    WhatsApp: +44 7000 000000<br>Email: info@royalfurniture.co.uk
+  </div>
+</section>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel" class="hidden fixed inset-0 bg-black/90 z-50 overflow-auto">
+  <div class="max-w-3xl mx-auto p-6">
+    <h2 class="text-3xl font-bold mb-6">Admin Settings</h2>
+
+    <!-- Home Page Customization -->
+    <h3 class="text-xl font-semibold mt-6 mb-2">Home Page Customization</h3>
+    <input id="homeTitleInput" type="text" placeholder="Home Title" class="w-full p-2 mb-2 bg-black border" oninput="updateHomeContent()">
+    <input id="homeDescInput" type="text" placeholder="Home Description" class="w-full p-2 mb-2 bg-black border" oninput="updateHomeContent()">
+    <input id="homeBtnInput" type="text" placeholder="Button Text" class="w-full p-2 mb-2 bg-black border" oninput="updateHomeContent()">
+    <input id="homeBannerInput" type="text" placeholder="Banner Image URL" class="w-full p-2 mb-2 bg-black border" oninput="updateHomeContent()">
+    <textarea id="homeExtraLinesInput" placeholder='Extra lines (HTML allowed)' class="w-full p-2 mb-2 bg-black border" oninput="updateHomeContent()"></textarea>
+
+    <!-- Categories & Sub-Categories -->
+    <h3 class="text-xl font-semibold mt-6 mb-2">Manage Menu Categories & Sub-Categories</h3>
+    <p class="text-gray-400 mb-2">Add categories and their sub-categories in JSON. Example:<br>{"Sofa": ["Modern","Classic"], "Bed": ["Wooden","Upholstered"]}</p>
+    <textarea id="categoryInput" placeholder='Add categories & sub-categories JSON here' class="w-full p-3 mb-4 bg-black border" oninput="updateCategories()"></textarea>
+
+    <!-- Header Product Names -->
+    <h3 class="text-xl font-semibold mt-6 mb-2">Header Product Names</h3>
+    <p class="text-gray-400 mb-2">Comma-separated product names for header buttons (max 10)</p>
+    <input id="headerProductNamesInput" type="text" placeholder="Product1,Product2,..." class="w-full p-2 mb-4 bg-black border" oninput="updateHeaderProductNames()">
+
+    <!-- Add Products -->
+    <h3 class="text-xl font-semibold mt-6 mb-2">Add New Product</h3>
+    <input id="newProductName" type="text" placeholder="Product Name" class="w-full p-2 mb-2 bg-black border">
+    <input id="newProductPrice" type="text" placeholder="Price" class="w-full p-2 mb-2 bg-black border">
+    <input id="newProductCategory" type="text" placeholder="Category" class="w-full p-2 mb-2 bg-black border">
+    <input id="newProductSub" type="text" placeholder="Sub-Category" class="w-full p-2 mb-2 bg-black border">
+    <input id="newProductImage" type="text" placeholder="Image URL" class="w-full p-2 mb-2 bg-black border">
+    <button onclick="addProduct()" class="bg-gold text-black px-4 py-2 rounded mt-2">Add Product</button>
+
+    <!-- Contact Info -->
+    <h3 class="text-xl font-semibold mt-6 mb-2">Contact Info</h3>
+    <input id="contactInput" type="text" placeholder="WhatsApp & Email" class="w-full p-2 mb-2 bg-black border" oninput="updateContactInfo()">
+  </div>
+</div>
+
+<a id="waBtn" href="#" target="_blank" class="fixed bottom-6 right-6 bg-green-500 text-white px-5 py-3 rounded-full">WhatsApp</a>
+
+<script>
+let settings = { storeName: 'UK Royal Furniture', whatsapp: '447000000000' };
+let products = [
+  {name:'Luxury Sofa',price:'£1,200',category:'Sofa',sub:'Modern',image:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7'},
+  {name:'King Size Bed',price:'£1,500',category:'Bed',sub:'Wooden',image:'https://images.unsplash.com/photo-1505691938895-1758d7feb511'}
+];
+let categories = {};
+
+function toggleSettings(){
+  document.getElementById('settingsPanel').classList.toggle('hidden');
+}
+
+function updateHomeContent(){
+  document.getElementById('homeTitle').innerText = homeTitleInput.value;
+  document.getElementById('homeDesc').innerText = homeDescInput.value;
+  document.getElementById('homeBtn').innerText = homeBtnInput.value;
+  document.getElementById('homeBanner').src = homeBannerInput.value;
+  document.getElementById('homeExtraLines').innerHTML = homeExtraLinesInput.value;
+}
+
+function updateHeaderProductNames(){
+  let names = headerProductNamesInput.value.split(',').slice(0,10);
+  let container = document.getElementById('headerProductNames');
+  container.innerHTML='';
+  names.forEach(n=>{
+    let btn = document.createElement('button');
+    btn.className='bg-gray-700 px-3 py-1 rounded';
+    btn.innerText = n.trim();
+    btn.onclick = ()=>{
+      headerSearch.value = n.trim();
+      autoFilterSubCategories();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function addProduct(){
+  let p = {
+    name: newProductName.value,
+    price: newProductPrice.value,
+    category: newProductCategory.value,
+    sub: newProductSub.value,
+    image: newProductImage.value
+  };
+  products.push(p);
+  renderProducts();
+  alert('Product added successfully');
+}
+
+function updateContactInfo(){
+  document.getElementById('contactDetails').innerHTML = contactInput.value;
+  waBtn.href = `https://wa.me/${settings.whatsapp}`;
+  homeBtn.href = waBtn.href;
+}
+
+function updateCategories(){
+  try {
+    categories = JSON.parse(categoryInput.value);
+    renderMobileCategories();
+  } catch(e){ console.error('Invalid JSON'); }
+}
+
+function toggleMenu(){
+  let menu = document.getElementById('mobileMenu');
+  menu.classList.toggle('hidden');
+  renderMobileCategories();
+}
+
+function renderMobileCategories(){
+  let list = document.getElementById('mobileCategoryList');
+  list.innerHTML='';
+  for(let cat in categories){
+    let li = document.createElement('li');
+    li.className='mb-2';
+    li.innerHTML=`<button class='w-full text-left p-2 bg-gray-800 rounded' onclick='renderSubCategories("${cat}")'>${cat}</button>`;
+    list.appendChild(li);
+  }
+}
+
+function renderSubCategories(cat){
+  let subList = categories[cat] || [];
+  let list = document.getElementById('mobileCategoryList');
+  list.innerHTML='';
+  subList.forEach(s=>{
+    let li = document.createElement('li');
+    li.className='mb-2';
+    li.innerHTML=`<button class='w-full text-left p-2 bg-gray-700 rounded' onclick='filterBySubCategory("${cat}","${s}")'>${s}</button>`;
+    list.appendChild(li);
+  });
+}
+
+function filterBySubCategory(cat, sub){
+  renderProducts(cat, sub);
+  document.getElementById('mobileMenu').classList.add('hidden');
+}
+
+function autoFilterSubCategories(){
+  let val = headerSearch.value.toLowerCase();
+  let matchedCat = new Set();
+  for(let p of products){
+    if(p.name.toLowerCase().includes(val)) matchedCat.add(p.category);
+  }
+  if(matchedCat.size===1){
+    let cat = Array.from(matchedCat)[0];
+    renderProducts(cat);
+    renderSubCategories(cat);
+  } else {
+    renderProducts();
+  }
+}
+
+function renderProducts(filterCat='',filterSub=''){ 
+  productGrid.innerHTML=''; 
+  let searchVal = headerSearch.value.toLowerCase(); 
+  products.filter(p=>(!searchVal||p.name.toLowerCase().includes(searchVal))&&(filterCat?p.category===filterCat:true)&&(filterSub?p.sub===filterSub:true)).forEach(p=>{
+    productGrid.innerHTML+=`<div class="border border-gray-800 rounded-xl overflow-hidden"><img src="${p.image}" class="h-60 w-full object-cover"><div class="p-5"><h3 class="text-xl font-semibold">${p.name}</h3><p class="text-gold">${p.price}</p><a href="https://wa.me/${settings.whatsapp}?text=I%20want%20${p.name}" target="_blank" class="block mt-3 bg-gold text-black text-center py-2 rounded">Order on WhatsApp</a></div></div>`; });
+}
+
+waBtn.href=`https://wa.me/${settings.whatsapp}`;
+homeBtn.href = waBtn.href;
+renderProducts();
+</script>
+
+</body>
+</html>
